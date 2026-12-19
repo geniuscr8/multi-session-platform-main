@@ -6,6 +6,7 @@ import type {
   HealthStatus,
   WindowState,
 } from '../../shared/types.js';
+import { isDeviceProfileId } from '../../shared/types.js';
 import { isValidPartitionKey, validateAccountId } from '../sessions/partitions.js';
 
 /**
@@ -107,6 +108,7 @@ export function validateAccount(value: unknown): ValidationResult<Account> {
     adblockEnabled,
     healthCheckExempt,
     email,
+    deviceProfile,
     windowState,
     healthStatus,
     lastVerifiedAt,
@@ -143,6 +145,9 @@ export function validateAccount(value: unknown): ValidationResult<Account> {
   if (!isBool(adblockEnabled)) return { ok: false, code: 'IPC_PAYLOAD_INVALID' };
   if (!isBool(healthCheckExempt)) return { ok: false, code: 'IPC_PAYLOAD_INVALID' };
   if (email !== null && !isValidEmail(email)) return { ok: false, code: 'ACCOUNT_EMAIL_INVALID' };
+  if (deviceProfile !== undefined && deviceProfile !== null && !isDeviceProfileId(deviceProfile)) {
+    return { ok: false, code: 'IPC_PAYLOAD_INVALID' };
+  }
   if (windowState !== null) {
     const ws = validateWindowState(windowState);
     if (!ws.ok) return ws;
@@ -177,6 +182,7 @@ export function validateAccount(value: unknown): ValidationResult<Account> {
       adblockEnabled,
       healthCheckExempt,
       email,
+      deviceProfile: deviceProfile ?? null,
       windowState: windowState as WindowState | null,
       healthStatus: healthStatus as HealthStatus,
       lastVerifiedAt,

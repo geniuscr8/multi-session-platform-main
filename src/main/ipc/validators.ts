@@ -51,6 +51,7 @@ const PATCH_KEYS: ReadonlySet<string> = new Set<keyof AccountPatch>([
   'adblockEnabled',
   'healthCheckExempt',
   'email',
+  'deviceProfile',
   'windowState',
   'healthStatus',
   'lastVerifiedAt',
@@ -68,6 +69,13 @@ export const validators: ValidatorMap = {
     return { ok: true, value: { confirm: rec['confirm'] } };
   },
   'app:openCrashesFolder': emptyPayload(),
+  'app:copyText': (payload) => {
+    const rec = keysOk(payload, ['text']);
+    if (rec === null || typeof rec['text'] !== 'string' || rec['text'].length > 1_000_000) {
+      return invalid();
+    }
+    return { ok: true, value: { text: rec['text'] } };
+  },
   // lock
   'lock:status': emptyPayload(),
   'lock:setup': (payload) => {
@@ -187,6 +195,18 @@ export const validators: ValidatorMap = {
   'sessions:clear': validateId,
   'sessions:listOpen': emptyPayload(),
   'sessions:closeWindow': validateId,
+  'sessions:screenshot': validateId,
+  'sessions:extract': validateId,
+  'sessions:networkLog': (payload) => {
+    const rec = keysOk(payload, ['id'], ['limit']);
+    if (rec === null || typeof rec['id'] !== 'string') return invalid();
+    const limit = rec['limit'];
+    if (limit !== undefined && (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 1000)) {
+      return invalid();
+    }
+    return { ok: true, value: { id: rec['id'], ...(limit !== undefined ? { limit } : {}) } };
+  },
+  'sessions:networkClear': validateId,
   'audit:list': (payload) => {
     const rec = payload === undefined ? {} : keysOk(payload, [], ['range', 'types', 'subjectId', 'page']);
     if (rec === null) return invalid();

@@ -1,5 +1,5 @@
 import { AppError } from '../../../shared/errors.js';
-import type { AppPort } from '../../platform/types.js';
+import type { AppPort, ClipboardPort } from '../../platform/types.js';
 import type { AppPaths } from '../../system/paths.js';
 import type { WipeResult } from '../../system/wipe.js';
 import type { HandleFn } from '../handler.js';
@@ -9,6 +9,7 @@ export const WIPE_CONFIRM_PHRASE = 'WIPE-ALL-DATA';
 export interface AppChannelDeps {
   app: AppPort;
   paths: AppPaths;
+  clipboard: ClipboardPort;
   wipeAll: () => Promise<WipeResult>;
   isUnlocked: () => boolean;
   closeAllWindows: () => void;
@@ -42,6 +43,10 @@ export function registerAppChannels(handle: HandleFn, deps: AppChannelDeps): voi
   });
   handle('app:openCrashesFolder', async () => {
     await deps.openCrashesFolder();
+    return null;
+  });
+  handle('app:copyText', async ({ text }) => {
+    await deps.clipboard.writeText(text);
     return null;
   });
 }

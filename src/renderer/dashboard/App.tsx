@@ -19,6 +19,8 @@ import { StoragePage } from './pages/StoragePage.js';
 import { DiagnosticsPage } from './pages/DiagnosticsPage.js';
 import { RecoveryCenterPage } from './pages/RecoveryCenterPage.js';
 import { HealReportModal } from './components/HealReportModal.js';
+import { NetworkLogModal } from './components/NetworkLogModal.js';
+import { PageSnapshotModal } from './components/PageSnapshotModal.js';
 import { navigate, route } from './router.js';
 import { applyVisibleReorder, rangeBetween } from './dashboardData.js';
 import {
@@ -36,7 +38,7 @@ import {
   visibleAccounts,
 } from './state.js';
 import { applyTheme } from '../shared/theme.js';
-import type { Account, AccountPatch, AppVersionInfo, Config, HealEvent, Template, UpdateStatusInfo, Workspace, WorkspaceSlot } from '../../shared/types.js';
+import type { Account, AccountPatch, AppVersionInfo, Config, HealEvent, NetworkEntry, PageSnapshot, Template, UpdateStatusInfo, Workspace, WorkspaceSlot } from '../../shared/types.js';
 
 function updateRemindedRecently(): boolean {
   try {
@@ -62,6 +64,12 @@ export function App() {
   const [healEvents, setHealEvents] = useState<HealEvent[] | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateStatusInfo | null>(null);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [networkFor, setNetworkFor] = useState<Account | null>(null);
+  const [networkEntries, setNetworkEntries] = useState<NetworkEntry[]>([]);
+  const [networkBusy, setNetworkBusy] = useState(false);
+  const [snapshotFor, setSnapshotFor] = useState<{ account: Account; snapshot: PageSnapshot } | null>(
+    null,
+  );
   const [PaletteComp, setPaletteComp] = useState<ComponentType<PaletteProps> | null>(null);
 
   useEffect(() => {
@@ -233,8 +241,7 @@ export function App() {
     }
   }
 
-  async function handleCheckNow(account: Account): Promise<void> {
-    try {
+  async function handleCheckNow(account: Account): Promise<void> {    try {
       const status = await api.sessions.checkNow(account.id);
       accounts.value = accounts.value.map((a) =>
         a.id === account.id
@@ -251,6 +258,60 @@ export function App() {
       );
     } catch (error) {
       showToast('error', error instanceof ApiError ? error.message : 'Health check failed.');
+    }
+  }
+
+  async function handleScreenshot(account: Account): Promise<void> {
+    try {
+      const shot = await api.sessions.screenshot(account.id);
+      showToast('info', `Screenshot saved (${shot.width}×${shot.height}) to ${shot.path}`);
+    } catch (error) {
+      showToast('error', error instanceof ApiError ? error.message : 'Could not capture the page.');
+    }
+  }
+
+  async function handleExtract(account: Account): Promise<void> {
+    try {
+      const snapshot = await api.sessions.extract(account.id);
+      setSnapshotFor({ account, snapshot });
+    } catch (error) {
+      showToast('error', error instanceof ApiError ? error.message : 'Could not read the page.');
+    }
+  }
+
+  async function refreshNetwork(account: Account): Promise<void> {
+    setNetworkBusy(true);
+    try {
+      setNetworkEntries(await api.sessions.networkLog(account.id));
+    } catch (error) {
+      showToast('error', error instanceof ApiError ? error.message : 'Could not load the network log.');
+    } finally {
+      setNetworkBusy(false);
+    }
+  }
+
+  function handleNetwork(account: Account): void {
+    setNetworkFor(account);
+    setNetworkEntries([]);
+    void refreshNetwork(account);
+  }
+
+  async function handleClearNetwork(account: Account): Promise<void> {
+    try {
+      await api.sessions.networkClear(account.id);
+      setNetworkEntries([]);
+    } catch (error) {
+      showToast('error', error instanceof ApiError ? error.message : 'Could not clear the network log.');
+    }
+  }
+
+  async function handleCopySnapshot(): Promise<void> {
+    if (snapshotFor === null) return;
+    try {
+      await api.app.copyText(snapshotFor.snapshot.text);
+      showToast('info', 'Page text copied.');
+    } catch (error) {
+      showToast('error', error instanceof ApiError ? error.message : 'Could not copy the text.');
     }
   }
 
@@ -493,6 +554,9 @@ export function App() {
     onOpenExternal: (a) => void handleOpenExternal(a),
     onTogglePin: (a) => void handleTogglePin(a),
     onCheckNow: (a) => void handleCheckNow(a),
+    onScreenshot: (a) => void handleScreenshot(a),
+    onExtract: (a) => void handleExtract(a),
+    onNetwork: handleNetwork,
     onToggleSelect: toggleSelect,
     onSelectRange: selectRangeTo,
     onMove: (a, dir) => void handleMove(a, dir),
@@ -712,6 +776,24 @@ export function App() {
           onReopenAll={() => void handleReopenLastSession()}
           onReopenSelected={(ids) => void handleReopenLastSession(ids)}
           onIgnore={() => void handleIgnoreCrashRecovery()}
+        />
+      ) : null}
+      {networkFor !== null ? (
+        <NetworkLogModal
+          account={networkFor}
+          entries={networkEntries}
+          busy={networkBusy}
+          onRefresh={() => void refreshNetwork(networkFor)}
+          onClear={() => void handleClearNetwork(networkFor)}
+          onClose={() => setNetworkFor(null)}
+        />
+      ) : null}
+      {snapshotFor !== null ? (
+        <PageSnapshotModal
+          account={snapshotFor.account}
+          snapshot={snapshotFor.snapshot}
+          onCopy={() => void handleCopySnapshot()}
+          onClose={() => setSnapshotFor(null)}
         />
       ) : null}
       <Toast />

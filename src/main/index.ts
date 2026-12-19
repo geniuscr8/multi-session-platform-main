@@ -39,6 +39,8 @@ import { TrayManager } from './system/tray.js';
 import { createNotificationAdapter } from './platform/notifications.js';
 import { NotificationService } from './system/notifications.js';
 import { HealthService, HealthScheduler } from './sessions/health.js';
+import { BrowserToolsService } from './sessions/browserTools.js';
+import { createBrowserToolsAdapter } from './platform/browserTools.js';
 import { BackupService, AutoBackupScheduler } from './backup/autoBackup.js';
 import { RestoreService } from './backup/restore.js';
 import { SelfHealService } from './backup/selfHeal.js';
@@ -185,6 +187,14 @@ void appAdapter.whenReady().then(async () => {
     });
   }
   const registry = new WindowRegistry();
+  const browserTools = new BrowserToolsService({
+    registry,
+    port: createBrowserToolsAdapter(),
+    fs,
+    clock,
+    logger,
+    paths,
+  });
   const screenAdapter = createScreenAdapter();
   let healthScheduler: HealthScheduler | null = null;
   let healServiceRef: SelfHealService | null = null;
@@ -461,6 +471,7 @@ void appAdapter.whenReady().then(async () => {
             onNewWindow: (account) => {
               void faviconService.fetchForAccount(account);
           void adblockService.applyToAccount(account);
+          browserTools.watch(account);
             },
             windowStateTracker,
             screen: screenAdapter,
@@ -690,6 +701,7 @@ void appAdapter.whenReady().then(async () => {
         onNewWindow: (newAccount) => {
           void faviconService.fetchForAccount(newAccount);
           void adblockService.applyToAccount(newAccount);
+          browserTools.watch(newAccount);
         },
         windowStateTracker,
         screen: screenAdapter,
@@ -714,6 +726,7 @@ void appAdapter.whenReady().then(async () => {
         onNewWindow: (newAccount) => {
           void faviconService.fetchForAccount(newAccount);
           void adblockService.applyToAccount(newAccount);
+          browserTools.watch(newAccount);
         },
         windowStateTracker,
         screen: screenAdapter,
@@ -729,6 +742,7 @@ void appAdapter.whenReady().then(async () => {
   const appChannels: AppChannelDeps = {
     app: appAdapter,
     paths,
+    clipboard: createClipboardAdapter(),
     wipeAll: () => wipeAllData({ fs, logger, paths }),
     isUnlocked: () => lockState.isUnlocked(),
     closeAllWindows: () => {
@@ -778,6 +792,7 @@ void appAdapter.whenReady().then(async () => {
         onNewWindow: (account) => {
           void faviconService.fetchForAccount(account);
           void adblockService.applyToAccount(account);
+          browserTools.watch(account);
         },
         windowStateTracker,
         screen: screenAdapter,
@@ -799,6 +814,7 @@ void appAdapter.whenReady().then(async () => {
     clock,
     lock,
     health: healthService,
+    browserTools,
     auditLog,
     auditExport: auditExportService,
     backup: backupService,
@@ -847,6 +863,7 @@ void appAdapter.whenReady().then(async () => {
             onNewWindow: (newAccount) => {
               void faviconService.fetchForAccount(newAccount);
           void adblockService.applyToAccount(newAccount);
+          browserTools.watch(newAccount);
             },
             windowStateTracker,
             screen: screenAdapter,

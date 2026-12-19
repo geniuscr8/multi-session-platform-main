@@ -18,8 +18,11 @@ import type {
   BackupRestoreResult,
   BackupVerifyResult,
   CrashHistoryInfo,
+  NetworkEntry,
+  PageSnapshot,
   RecoveryRepairResult,
   RecoveryResetResult,
+  ScreenshotResult,
   SessionStatusInfo,
   Template,
   UpdateStatusInfo,
@@ -39,6 +42,7 @@ export const CHANNELS = {
     quit: 'app:quit',
     wipeAll: 'app:wipeAll',
     openCrashesFolder: 'app:openCrashesFolder',
+    copyText: 'app:copyText',
   },
   lock: {
     status: 'lock:status',
@@ -71,6 +75,10 @@ export const CHANNELS = {
     clear: 'sessions:clear',
     listOpen: 'sessions:listOpen',
     closeWindow: 'sessions:closeWindow',
+    screenshot: 'sessions:screenshot',
+    extract: 'sessions:extract',
+    networkLog: 'sessions:networkLog',
+    networkClear: 'sessions:networkClear',
   },
   settings: {
     get: 'settings:get',
@@ -145,6 +153,7 @@ export interface RequestMap {
   'app:quit': Record<string, never>;
   'app:wipeAll': { confirm: string };
   'app:openCrashesFolder': Record<string, never>;
+  'app:copyText': { text: string };
   // lock
   'lock:status': Record<string, never>;
   'lock:setup': { password: string };
@@ -173,6 +182,10 @@ export interface RequestMap {
   'sessions:clear': { id: string };
   'sessions:listOpen': Record<string, never>;
   'sessions:closeWindow': { id: string };
+  'sessions:screenshot': { id: string };
+  'sessions:extract': { id: string };
+  'sessions:networkLog': { id: string; limit?: number };
+  'sessions:networkClear': { id: string };
   // settings
   'settings:get': Record<string, never>;
   'settings:set': { patch: Partial<Config> };
@@ -226,6 +239,7 @@ export interface ResponseMap {
   'app:quit': null;
   'app:wipeAll': StubResponse;
   'app:openCrashesFolder': StubResponse;
+  'app:copyText': null;
   // lock
   'lock:status': LockStatusInfo;
   'lock:setup': StubResponse;
@@ -254,6 +268,10 @@ export interface ResponseMap {
   'sessions:clear': StubResponse;
   'sessions:listOpen': string[];
   'sessions:closeWindow': StubResponse;
+  'sessions:screenshot': ScreenshotResult;
+  'sessions:extract': PageSnapshot;
+  'sessions:networkLog': NetworkEntry[];
+  'sessions:networkClear': null;
   // settings
   'settings:get': Config;
   'settings:set': Config;

@@ -26,6 +26,141 @@ export interface SessionStatusInfo {
   lastVerifiedAt: string | null;
 }
 
+/** Device-metrics spoofing profiles applied to account windows (CDP emulation). */
+export type DeviceProfileId =
+  | 'native'
+  | 'desktop-windows'
+  | 'desktop-mac'
+  | 'laptop-fhd'
+  | 'iphone-15'
+  | 'pixel-8'
+  | 'ipad-pro';
+
+export interface DeviceProfileSpec {
+  id: DeviceProfileId;
+  label: string;
+  /** Viewport in CSS px; null means keep the real window size. */
+  width: number | null;
+  height: number | null;
+  deviceScaleFactor: number;
+  mobile: boolean;
+  touch: boolean;
+  /** navigator.platform override ('' keeps the real value). */
+  platform: string;
+}
+
+const NATIVE_DEVICE_PROFILE: DeviceProfileSpec = {
+  id: 'native',
+  label: 'Native window (no spoofing)',
+  width: null,
+  height: null,
+  deviceScaleFactor: 1,
+  mobile: false,
+  touch: false,
+  platform: '',
+};
+
+export const DEVICE_PROFILES: readonly DeviceProfileSpec[] = [
+  NATIVE_DEVICE_PROFILE,
+  {
+    id: 'desktop-windows',
+    label: 'Desktop · Windows 1080p',
+    width: 1920,
+    height: 1080,
+    deviceScaleFactor: 1,
+    mobile: false,
+    touch: false,
+    platform: 'Win32',
+  },
+  {
+    id: 'desktop-mac',
+    label: 'Desktop · macOS',
+    width: 1728,
+    height: 1117,
+    deviceScaleFactor: 2,
+    mobile: false,
+    touch: false,
+    platform: 'MacIntel',
+  },
+  {
+    id: 'laptop-fhd',
+    label: 'Laptop · 1366×768',
+    width: 1366,
+    height: 768,
+    deviceScaleFactor: 1,
+    mobile: false,
+    touch: false,
+    platform: 'Win32',
+  },
+  {
+    id: 'iphone-15',
+    label: 'iPhone 15',
+    width: 393,
+    height: 852,
+    deviceScaleFactor: 3,
+    mobile: true,
+    touch: true,
+    platform: 'iPhone',
+  },
+  {
+    id: 'pixel-8',
+    label: 'Pixel 8',
+    width: 412,
+    height: 915,
+    deviceScaleFactor: 2.625,
+    mobile: true,
+    touch: true,
+    platform: 'Linux armv8l',
+  },
+  {
+    id: 'ipad-pro',
+    label: 'iPad Pro 11"',
+    width: 834,
+    height: 1194,
+    deviceScaleFactor: 2,
+    mobile: true,
+    touch: true,
+    platform: 'iPad',
+  },
+];
+
+export function isDeviceProfileId(value: unknown): value is DeviceProfileId {
+  return typeof value === 'string' && DEVICE_PROFILES.some((profile) => profile.id === value);
+}
+
+export function deviceProfileSpec(id: DeviceProfileId): DeviceProfileSpec {
+  return DEVICE_PROFILES.find((profile) => profile.id === id) ?? NATIVE_DEVICE_PROFILE;
+}
+
+/** One captured network request from an account window (CDP Network domain). */
+export interface NetworkEntry {
+  url: string;
+  method: string;
+  statusCode: number | null;
+  resourceType: string;
+  /** ISO timestamp of the request. */
+  at: string;
+  durationMs: number | null;
+  fromCache: boolean;
+  error: string | null;
+}
+
+/** Readable snapshot of the page loaded in an account window. */
+export interface PageSnapshot {
+  url: string;
+  title: string;
+  text: string;
+  links: { href: string; text: string }[];
+  meta: Record<string, string>;
+  capturedAt: string;
+}
+
+export interface ScreenshotResult {
+  path: string;
+  width: number;
+  height: number;
+}
+
 /** Account window geometry (plan §7.2). */
 export interface WindowState {
   x: number;
@@ -51,6 +186,8 @@ export interface Account {
   adblockEnabled: boolean;
   healthCheckExempt: boolean;
   email: string | null;
+  /** Optional so older stored accounts validate unchanged (treated as 'native'). */
+  deviceProfile?: DeviceProfileId | null;
   windowState: WindowState | null;
   healthStatus: HealthStatus;
   lastVerifiedAt: string | null;
@@ -74,6 +211,7 @@ export type AccountPatch = Partial<
     | 'adblockEnabled'
     | 'healthCheckExempt'
     | 'email'
+    | 'deviceProfile'
     | 'windowState'
     | 'healthStatus'
     | 'lastVerifiedAt'
@@ -449,6 +587,7 @@ export interface Api {
     quit: () => Promise<IpcResult<null>>;
     wipeAll: (confirm: string) => Promise<IpcResult<null>>;
     openCrashesFolder: () => Promise<IpcResult<null>>;
+    copyText: (text: string) => Promise<IpcResult<null>>;
   };
   accounts: {
     list: () => Promise<IpcResult<Account[]>>;
@@ -480,6 +619,10 @@ export interface Api {
     listOpen: () => Promise<IpcResult<string[]>>;
     clear: (id: string) => Promise<IpcResult<null>>;
     closeWindow: (id: string) => Promise<IpcResult<null>>;
+    screenshot: (id: string) => Promise<IpcResult<ScreenshotResult>>;
+    extract: (id: string) => Promise<IpcResult<PageSnapshot>>;
+    networkLog: (id: string, limit?: number) => Promise<IpcResult<NetworkEntry[]>>;
+    networkClear: (id: string) => Promise<IpcResult<null>>;
   };
   groups: {
     list: () => Promise<IpcResult<Group[]>>;

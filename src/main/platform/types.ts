@@ -4,6 +4,8 @@
  * receives these ports by parameter so it can be unit tested with fakes.
  */
 
+import type { DeviceProfileSpec } from '../../shared/types.js';
+
 export interface AppMetrics {
   /** e.g. "Browser", "Tab", "Utility", "GPU". */
   type: string;
@@ -231,4 +233,41 @@ export interface ClockPort {
   now(): Date;
   nowIso(): string;
   monotonicMs(): number;
+}
+
+/** Network event captured from a browsing window (CDP Network domain). */
+export interface NetworkEventLike {
+  url: string;
+  method: string;
+  statusCode: number | null;
+  resourceType: string;
+  /** Epoch ms when the request was observed. */
+  atMs: number;
+  durationMs: number | null;
+  fromCache: boolean;
+  errorText: string | null;
+}
+
+/** Full-page screenshot (PNG base64) with CSS-pixel dimensions. */
+export interface ScreenshotBytes {
+  pngBase64: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Advanced browsing capabilities for account windows, backed by the
+ * Chrome DevTools Protocol. Implementations must serialize commands per
+ * webContents (a webContents has at most one debugger client).
+ */
+export interface BrowserToolsPort {
+  executeJavaScript(webContentsId: number, code: string): Promise<unknown>;
+  captureFullPage(webContentsId: number): Promise<ScreenshotBytes>;
+  /** Applies viewport/touch/platform emulation; 'native' clears overrides. */
+  applyDeviceProfile(webContentsId: number, profile: DeviceProfileSpec): Promise<void>;
+  /** Starts CDP network capture; resolves to a stop function. */
+  startNetworkCapture(
+    webContentsId: number,
+    onEvent: (event: NetworkEventLike) => void,
+  ): Promise<() => void>;
 }

@@ -17,6 +17,7 @@ export interface AppPaths {
   adblockDir: string;
   crashesDir: string;
   auditDir: string;
+  screenshotsDir: string;
   transactionsDir: string;
   accountsFile: string;
   groupsFile: string;
@@ -47,6 +48,7 @@ export function createPaths(baseDir: string): AppPaths {
     adblockDir: join(dataDir, 'adblock'),
     crashesDir: join(dataDir, 'crashes'),
     auditDir: join(dataDir, 'audit'),
+    screenshotsDir: join(dataDir, 'Screenshots'),
     transactionsDir: join(dataDir, 'transactions'),
     accountsFile: join(dataDir, 'accounts.json'),
     groupsFile: join(dataDir, 'groups.json'),

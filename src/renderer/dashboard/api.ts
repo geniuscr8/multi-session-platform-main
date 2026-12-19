@@ -1,5 +1,5 @@
 import type { ErrorCode } from '../../shared/errorCodes.js';
-import type { Account, AccountPatch, AuditExportResult, AuditListResult, AuditVerifyResult, BackupInfo, BackupRestoreResult, BackupVerifyResult, BulkOpenResult, Config, CrashHistoryInfo, DiagnosticsSnapshot, Group, IntegrityCleanResult, IntegrityReport, IpcResult, UpdateStatusInfo, RecoveryRepairResult, RecoveryResetResult, Template, Workspace, WorkspaceOpenResult } from '../../shared/types.js';
+import type { Account, AccountPatch, AuditExportResult, AuditListResult, AuditVerifyResult, BackupInfo, BackupRestoreResult, BackupVerifyResult, BulkOpenResult, Config, CrashHistoryInfo, DiagnosticsSnapshot, Group, IntegrityCleanResult, IntegrityReport, IpcResult, NetworkEntry, PageSnapshot, ScreenshotResult, UpdateStatusInfo, RecoveryRepairResult, RecoveryResetResult, Template, Workspace, WorkspaceOpenResult } from '../../shared/types.js';
 
 /** Typed error thrown by the renderer API wrapper on `ok: false`. */
 export class ApiError extends Error {
@@ -24,6 +24,7 @@ export const api = {
   app: {
     wipeAll: (confirm: string): Promise<null> => unwrap(window.api.app.wipeAll(confirm)),
     openCrashesFolder: (): Promise<null> => unwrap(window.api.app.openCrashesFolder()),
+    copyText: (text: string): Promise<null> => unwrap(window.api.app.copyText(text)),
   },
   accounts: {
     list: (): Promise<Account[]> => unwrap(window.api.accounts.list()),
@@ -45,6 +46,11 @@ export const api = {
     listOpen: (): Promise<string[]> => unwrap(window.api.sessions.listOpen()),
     clear: (id: string): Promise<null> => unwrap(window.api.sessions.clear(id)),
     closeWindow: (id: string): Promise<null> => unwrap(window.api.sessions.closeWindow(id)),
+    screenshot: (id: string): Promise<ScreenshotResult> => unwrap(window.api.sessions.screenshot(id)),
+    extract: (id: string): Promise<PageSnapshot> => unwrap(window.api.sessions.extract(id)),
+    networkLog: (id: string, limit?: number): Promise<NetworkEntry[]> =>
+      unwrap(window.api.sessions.networkLog(id, limit)),
+    networkClear: (id: string): Promise<null> => unwrap(window.api.sessions.networkClear(id)),
   },
   groups: {
     list: (): Promise<Group[]> => unwrap(window.api.groups.list()),

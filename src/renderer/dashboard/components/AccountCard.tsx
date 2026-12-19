@@ -1,12 +1,15 @@
 import { useState } from 'preact/hooks';
 import {
+  Activity,
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
   Eraser,
   ExternalLink,
+  FileText,
   Globe,
   HelpCircle,
   MoreHorizontal,
@@ -26,6 +29,9 @@ export interface AccountCardHandlers {
   onOpenExternal: (account: Account) => void;
   onTogglePin: (account: Account) => void;
   onCheckNow: (account: Account) => void;
+  onScreenshot: (account: Account) => void;
+  onExtract: (account: Account) => void;
+  onNetwork: (account: Account) => void;
   selected?: boolean;
   onToggleSelect?: (account: Account) => void;
   onSelectRange?: (account: Account) => void;
@@ -159,6 +165,15 @@ export function AccountCard({ account, faviconsEnabled, handlers, selected }: Ac
               </button>
               <button type="button" role="menuitem" onClick={close((a) => handlers.onCheckNow(a))}>
                 <RefreshCw size={14} aria-hidden="true" /> Check session now
+              </button>
+              <button type="button" role="menuitem" onClick={close((a) => handlers.onScreenshot(a))}>
+                <Camera size={14} aria-hidden="true" /> Full-page screenshot
+              </button>
+              <button type="button" role="menuitem" onClick={close((a) => handlers.onExtract(a))}>
+                <FileText size={14} aria-hidden="true" /> Extract page content
+              </button>
+              <button type="button" role="menuitem" onClick={close((a) => handlers.onNetwork(a))}>
+                <Activity size={14} aria-hidden="true" /> Network log
               </button>
               <button type="button" role="menuitem" onClick={close((a) => handlers.onClear(a))}>
                 <Eraser size={14} aria-hidden="true" /> Clear session

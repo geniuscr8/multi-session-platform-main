@@ -21,6 +21,7 @@ const api: Api = {
     quit: () => invoke(CHANNELS.app.quit, {}),
     wipeAll: (confirm) => invoke(CHANNELS.app.wipeAll, { confirm }),
     openCrashesFolder: () => invoke(CHANNELS.app.openCrashesFolder, {}),
+    copyText: (text) => invoke(CHANNELS.app.copyText, { text }),
   },
   accounts: {
     list: () => invoke(CHANNELS.accounts.list, {}),
@@ -40,6 +41,11 @@ const api: Api = {
     listOpen: () => invoke(CHANNELS.sessions.listOpen, {}),
     clear: (id) => invoke(CHANNELS.sessions.clear, { id }),
     closeWindow: (id) => invoke(CHANNELS.sessions.closeWindow, { id }),
+    screenshot: (id) => invoke(CHANNELS.sessions.screenshot, { id }),
+    extract: (id) => invoke(CHANNELS.sessions.extract, { id }),
+    networkLog: (id, limit) =>
+      invoke(CHANNELS.sessions.networkLog, { id, ...(limit !== undefined ? { limit } : {}) }),
+    networkClear: (id) => invoke(CHANNELS.sessions.networkClear, { id }),
   },
   lock: {
     status: () => invoke(CHANNELS.lock.status, {}),

@@ -38,6 +38,8 @@ import { AppError } from '../../src/shared/errors.js';
 import { wipeAllData } from '../../src/main/system/wipe.js';
 import { STORE_KEY_LABELS } from '../../src/shared/constants.js';
 import { HealthService } from '../../src/main/sessions/health.js';
+import { BrowserToolsService } from '../../src/main/sessions/browserTools.js';
+import type { BrowserToolsPort } from '../../src/main/platform/types.js';
 import { FakeClipboard } from './fakes.js';
 import { makeStorageContext } from './storage.js';
 
@@ -173,6 +175,21 @@ export function makeIpcHarness() {
     },
     notifyExpired: () => undefined,
     isUnlocked: () => true,
+  });
+  const browserToolsPort: BrowserToolsPort = {
+    executeJavaScript: () =>
+      Promise.resolve({ url: '', title: '', text: '', links: [], meta: {} }),
+    captureFullPage: () => Promise.resolve({ pngBase64: '', width: 0, height: 0 }),
+    applyDeviceProfile: () => Promise.resolve(),
+    startNetworkCapture: () => Promise.resolve(() => undefined),
+  };
+  const browserTools = new BrowserToolsService({
+    registry,
+    port: browserToolsPort,
+    fs: ctx.fs,
+    clock: ctx.clock,
+    logger: ctx.logger,
+    paths: ctx.paths,
   });
   const workspaces = new WorkspaceService({
     store: () => holder.workspaces,
@@ -379,6 +396,7 @@ export function makeIpcHarness() {
     startedAtMs: 0,
     lock,
     health,
+    browserTools,
     hotkeys: hotkeyManager,
     clock: ctx.clock,
     audit: auditHook,
@@ -412,6 +430,7 @@ export function makeIpcHarness() {
     appChannels: {
       app,
       paths: ctx.paths,
+      clipboard,
       wipeAll: () => wipeAllData({ fs: ctx.fs, logger: ctx.logger, paths: ctx.paths }),
       isUnlocked: () => lockState.isUnlocked(),
       closeAllWindows: () => { wipeCalls.closed += 1; },

@@ -118,6 +118,10 @@ export function createWebApi(storage: KeyValueStorage = window.localStorage): Ap
       quit: () => Promise.resolve(notReady()),
       wipeAll: () => Promise.resolve(notReady()),
       openCrashesFolder: () => Promise.resolve(notReady()),
+      copyText: (text) => {
+        void navigator.clipboard?.writeText(text).catch(() => undefined);
+        return Promise.resolve(ok(null));
+      },
     },
     lock: {
       status: () =>
@@ -275,6 +279,10 @@ export function createWebApi(storage: KeyValueStorage = window.localStorage): Ap
       listOpen: () => Promise.resolve(ok([])),
       clear: () => Promise.resolve(notReady()),
       closeWindow: () => Promise.resolve(notReady()),
+      screenshot: () => Promise.resolve(notReady()),
+      extract: () => Promise.resolve(notReady()),
+      networkLog: () => Promise.resolve(ok([])),
+      networkClear: () => Promise.resolve(notReady()),
     },
     workspaces: {
       list: () => Promise.resolve(ok(store.workspaces)),

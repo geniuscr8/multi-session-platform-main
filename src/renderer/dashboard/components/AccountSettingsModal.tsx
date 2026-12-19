@@ -7,7 +7,8 @@ import {
   type UserAgentPreset,
 } from '../../../main/features/userAgent.js';
 import { isValidUserAgent } from '../../../main/accounts/validation.js';
-import type { Account, AccountPatch, Group } from '../../../shared/types.js';
+import type { Account, AccountPatch, DeviceProfileId, Group } from '../../../shared/types.js';
+import { DEVICE_PROFILES } from '../../../shared/types.js';
 
 type UaChoice = 'default' | UserAgentPreset | 'custom';
 
@@ -29,6 +30,7 @@ export function AccountSettingsModal({ account, groups, onClose, onSave }: Accou
   const [email, setEmail] = useState('');
   const [uaChoice, setUaChoice] = useState<UaChoice>('default');
   const [adblockEnabled, setAdblockEnabled] = useState(false);
+  const [deviceProfile, setDeviceProfile] = useState<DeviceProfileId>('native');
   const [customUa, setCustomUa] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -44,6 +46,7 @@ export function AccountSettingsModal({ account, groups, onClose, onSave }: Accou
     setNotes(account.notes ?? '');
     setEmail(account.email ?? '');
     setAdblockEnabled(account.adblockEnabled);
+    setDeviceProfile(account.deviceProfile ?? 'native');
     setError(null);
     // Classify the stored UA: null -> default, preset match -> preset, else custom.
     if (account.userAgent === null) {
@@ -117,6 +120,7 @@ export function AccountSettingsModal({ account, groups, onClose, onSave }: Accou
       email: email.trim() === '' ? null : email.trim(),
       userAgent,
       adblockEnabled,
+      deviceProfile: deviceProfile === 'native' ? null : deviceProfile,
     };
 
     setSubmitting(true);
@@ -214,6 +218,19 @@ export function AccountSettingsModal({ account, groups, onClose, onSave }: Accou
                 </option>
               ))}
               <option value="custom">Custom…</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Device profile (applied when the window opens)</span>
+            <select
+              value={deviceProfile}
+              onChange={(e) => setDeviceProfile(e.currentTarget.value as DeviceProfileId)}
+            >
+              {DEVICE_PROFILES.map((profile) => (
+                <option key={profile.id} value={profile.id}>
+                  {profile.label}
+                </option>
+              ))}
             </select>
           </label>
           <label class="check">
