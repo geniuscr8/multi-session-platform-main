@@ -1,0 +1,118 @@
+.screen-wrap {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 28px 20px;
+  background:
+    radial-gradient(700px 400px at 20% -10%, rgba(108, 140, 255, 0.14), transparent 60%),
+    radial-gradient(600px 400px at 110% 10%, rgba(168, 85, 247, 0.1), transparent 55%),
+    var(--bg);
+}
+
+.screen {
+  width: min(420px, 100%);
+  padding: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card-solid);
+  box-shadow: var(--shadow-2);
+  animation: modal-in 180ms ease;
+}
+
+.screen-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0b0d12;
+  box-shadow: var(--shadow-glow);
+}
+
+.screen h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.screen .muted {
+  margin-top: 0;
+  line-height: 1.5;
+}
+
+.screen-form {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.screen .btn {
+  justify-content: center;
+  padding: 10px 14px;
+}
+
+.policy-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.policy-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.policy-list .met {
+  color: var(--success);
+}
+
+.strength {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 160ms ease, background-color 160ms ease;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: var(--accent);
+}
+
+.screen-note {
+  margin-top: 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.02);
+}

@@ -1,0 +1,40 @@
+# Packaging configuration (plan Phase 32). The afterPack hook applies
+# Electron fuses (Phase 20); packaged-binary fuse verification runs on
+# desktop hosts.
+appId: app.multi-session-platform
+productName: Multi-Session Platform
+asar: true
+files:
+  - out/**
+  - package.json
+directories:
+  buildResources: assets
+  output: release
+afterPack: build/afterPack.cjs
+publish:
+  provider: github
+  owner: geniuscr8
+  repo: multi-session-platform
+
+win:
+  target: nsis
+  icon: assets/icons/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Multi-Session Platform
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+
+mac:
+  target:
+    - dmg
+    - zip
+  icon: assets/icons/icon.icns
+  category: public.app-category.productivity
+
+linux:
+  target: AppImage
+  icon: assets/icons/icon.png
+  category: Utility
